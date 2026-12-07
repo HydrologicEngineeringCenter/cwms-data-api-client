@@ -47,7 +47,7 @@ public final class StreamController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), Stream.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), Stream.class));
         }
     }
 
@@ -58,7 +58,7 @@ public final class StreamController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), Stream.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), Stream.class));
         }
     }
 

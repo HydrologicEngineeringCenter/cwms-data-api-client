@@ -47,7 +47,7 @@ public final class EmbankmentController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), Embankment.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), Embankment.class));
         }
     }
 
@@ -58,7 +58,7 @@ public final class EmbankmentController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), Embankment.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), Embankment.class));
         }
     }
 

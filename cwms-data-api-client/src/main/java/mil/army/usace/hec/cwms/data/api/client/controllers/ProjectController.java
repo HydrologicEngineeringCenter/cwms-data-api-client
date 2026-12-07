@@ -50,7 +50,7 @@ public final class ProjectController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), Project.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), Project.class));
         }
     }
 
@@ -61,7 +61,7 @@ public final class ProjectController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), Projects.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), Projects.class));
         }
     }
 
@@ -107,7 +107,7 @@ public final class ProjectController {
             .addEndpointInput(input)
             .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), ProjectChildLocations.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), ProjectChildLocations.class));
         }
     }
 

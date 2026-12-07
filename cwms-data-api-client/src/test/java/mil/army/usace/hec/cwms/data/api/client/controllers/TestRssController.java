@@ -26,7 +26,11 @@ package mil.army.usace.hec.cwms.data.api.client.controllers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import mil.army.usace.hec.cwms.http.client.TraceIdMarker;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.IOException;
 import java.util.List;
 import mil.army.usace.hec.cwms.data.api.client.model.RssChannel;
@@ -35,6 +39,21 @@ import mil.army.usace.hec.cwms.data.api.client.model.RssItem;
 import org.junit.jupiter.api.Test;
 
 class TestRssController extends TestController {
+
+    @Test
+    void testInvalidRssResponseIncludesServerTraceId() throws Exception {
+        mockHttpServer.enqueue("<rss><channel>");
+        mockHttpServer.start();
+        RssEndpointInput.GetAll input = RssEndpointInput.getAll("SWT", "TS_STORED");
+
+        IOException exception = assertThrows(IOException.class,
+            () -> new RssController().retrieveRssFeed(buildConnectionInfo(), input));
+        String traceparent = mockHttpServer.getMockServer().takeRequest().getHeader("traceparent");
+        assertNotNull(traceparent);
+        String traceId = traceparent.split("-")[1];
+        assertEquals(traceId, TraceIdMarker.find(exception).orElseThrow());
+        assertTrue(exception instanceof JsonProcessingException);
+    }
 
     @Test
     void testRetrieveMessages() throws IOException {

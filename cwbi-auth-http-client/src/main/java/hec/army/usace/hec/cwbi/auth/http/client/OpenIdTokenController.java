@@ -70,9 +70,13 @@ public abstract class OpenIdTokenController {
                 .get();
 
         try (HttpRequestResponse response = executor.execute()) {
-            String body = response.getBody();
-            authEndpoint = OAuth2ObjectMapper.getValueForKey(body, AUTH_ENDPOINT_KEY);
-            tokenEndpoint = OAuth2ObjectMapper.getValueForKey(body, TOKEN_ENDPOINT_KEY);
+            try {
+                String body = response.getBody();
+                authEndpoint = OAuth2ObjectMapper.getValueForKey(body, AUTH_ENDPOINT_KEY);
+                tokenEndpoint = OAuth2ObjectMapper.getValueForKey(body, TOKEN_ENDPOINT_KEY);
+            } catch (IOException exception) {
+                throw response.withTraceId(exception);
+            }
         }
     }
 }

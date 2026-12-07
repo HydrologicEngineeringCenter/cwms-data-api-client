@@ -46,7 +46,7 @@ public final class RssController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapXmlToObject(response.getBody(), RssFeed.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapXmlToObject(response.getBody(), RssFeed.class));
         }
     }
 
@@ -58,7 +58,7 @@ public final class RssController {
             .addEndpointInput(input)
             .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapXmlToObject(response.getBody(), RssFeed.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapXmlToObject(response.getBody(), RssFeed.class));
         }
     }
 

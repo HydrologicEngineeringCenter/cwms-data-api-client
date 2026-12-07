@@ -47,7 +47,7 @@ public final class TimeSeriesController {
             .addEndpointInput(timeSeriesEndpointInput)
             .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToObject(response.getBody(), TimeSeries.class);
+            retVal = TraceResponseParser.parseWithTrace(response, ()->RadarObjectMapper.mapJsonToObject(response.getBody(), TimeSeries.class));
         }
         return retVal;
     }

@@ -46,7 +46,7 @@ public final class LockController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), Lock.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), Lock.class));
         }
     }
 
@@ -87,7 +87,7 @@ public final class LockController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), Lock.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), Lock.class));
         }
     }
 }

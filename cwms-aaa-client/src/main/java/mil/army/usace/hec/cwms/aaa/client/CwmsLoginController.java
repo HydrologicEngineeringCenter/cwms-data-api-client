@@ -69,23 +69,27 @@ public final class CwmsLoginController {
             })
             .get()
             .execute()) {
-            String jsessionIdSso = login.getCookies()
-                    .stream()
-                    .filter(h -> h.name().equalsIgnoreCase(JSESSIONIDSSO))
-                    .map(HttpCookie::value)
-                    .findFirst()
-                    .orElseThrow(() -> new IOException("CWMS_AAA did not return a JSESSIONIDSSO cookie"));
-            String jsessionId = login.getCookies()
-                    .stream()
-                    .filter(h -> h.name().equalsIgnoreCase(JSESSIONID))
-                    .map(HttpCookie::value)
-                    .findFirst()
-                    .orElseThrow(() -> new IOException("CWMS_AAA did not return a JSESSIONID cookie"));
-            String jsonBody = login.getBody();
-            CwmsAuthToken retval = OBJECT_MAPPER.readValue(jsonBody, CwmsAuthToken.class);
-            retval.setJSessionId(jsessionId);
-            retval.setJSessionIdSso(jsessionIdSso);
-            return retval;
+            try {
+                String jsessionIdSso = login.getCookies()
+                        .stream()
+                        .filter(h -> h.name().equalsIgnoreCase(JSESSIONIDSSO))
+                        .map(HttpCookie::value)
+                        .findFirst()
+                        .orElseThrow(() -> new IOException("CWMS_AAA did not return a JSESSIONIDSSO cookie"));
+                String jsessionId = login.getCookies()
+                        .stream()
+                        .filter(h -> h.name().equalsIgnoreCase(JSESSIONID))
+                        .map(HttpCookie::value)
+                        .findFirst()
+                        .orElseThrow(() -> new IOException("CWMS_AAA did not return a JSESSIONID cookie"));
+                String jsonBody = login.getBody();
+                CwmsAuthToken retval = OBJECT_MAPPER.readValue(jsonBody, CwmsAuthToken.class);
+                retval.setJSessionId(jsessionId);
+                retval.setJSessionIdSso(jsessionIdSso);
+                return retval;
+            } catch (IOException exception) {
+                throw login.withTraceId(exception);
+            }
         }
     }
 

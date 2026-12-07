@@ -48,7 +48,7 @@ public final class BinaryTimeSeriesController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToObject(response.getBody(), BinaryTimeSeries.class);
+            retVal = TraceResponseParser.parseWithTrace(response, ()->RadarObjectMapper.mapJsonToObject(response.getBody(), BinaryTimeSeries.class));
         }
         return retVal;
     }

@@ -26,6 +26,8 @@ package mil.army.usace.hec.cwms.http.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
@@ -55,9 +57,13 @@ final class TestOkHttpCache {
             ApiConnectionInfo apiConnectionInfo = buildMockApiConnectionInfo(mockServer);
             HttpRequestExecutor request = new HttpRequestBuilderImpl(apiConnectionInfo)
                     .get();
+            String firstTrace;
             try (HttpRequestResponse response = request.execute()) {
                 assertEquals("Mock response body", response.getBody());
                 assertFalse(response.usedCache());
+                firstTrace = response.getTraceId();
+                assertNotNull(firstTrace);
+                assertEquals(firstTrace, mockServer.getMockServer().takeRequest().getHeader("traceparent").split("-")[1]);
             }
             mockServer.enqueueWithCache("Mock response body", cacheControls);
             HttpRequestExecutor request2 = new HttpRequestBuilderImpl(apiConnectionInfo)
@@ -65,6 +71,8 @@ final class TestOkHttpCache {
             try (HttpRequestResponse response2 = request2.execute()) {
                 assertEquals("Mock response body", response2.getBody());
                 assertTrue(response2.usedCache());
+                assertNotNull(response2.getTraceId());
+                assertNotEquals(firstTrace, response2.getTraceId());
             }
         }
     }

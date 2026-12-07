@@ -46,7 +46,7 @@ public final class LocationController {
             .addEndpointInput(locationEndpointInput)
             .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToObject(response.getBody(), Location.class);
+            retVal = TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), Location.class));
         }
         return retVal;
     }

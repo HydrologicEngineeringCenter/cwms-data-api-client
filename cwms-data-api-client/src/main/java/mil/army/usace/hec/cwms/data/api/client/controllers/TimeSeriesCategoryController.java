@@ -49,7 +49,7 @@ public final class TimeSeriesCategoryController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToObject(response.getBody(), TimeSeriesCategory.class);
+            retVal = TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), TimeSeriesCategory.class));
         }
         return retVal;
     }
@@ -62,7 +62,7 @@ public final class TimeSeriesCategoryController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), TimeSeriesCategory.class);
+            retVal = TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), TimeSeriesCategory.class));
         }
         return retVal;
     }

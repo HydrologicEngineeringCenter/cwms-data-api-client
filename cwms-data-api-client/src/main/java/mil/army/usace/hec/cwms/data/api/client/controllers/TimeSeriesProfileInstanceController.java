@@ -49,7 +49,7 @@ public final class TimeSeriesProfileInstanceController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), TimeSeriesProfileInstance.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), TimeSeriesProfileInstance.class));
         }
     }
 
@@ -60,7 +60,7 @@ public final class TimeSeriesProfileInstanceController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), TimeSeriesProfileInstance.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), TimeSeriesProfileInstance.class));
         }
     }
 

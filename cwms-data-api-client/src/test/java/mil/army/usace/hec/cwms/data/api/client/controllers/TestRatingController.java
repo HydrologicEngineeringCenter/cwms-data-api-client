@@ -24,6 +24,7 @@
 
 package mil.army.usace.hec.cwms.data.api.client.controllers;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.Map;
 import mil.army.usace.hec.cwms.data.api.client.model.AbstractRatingMetadata;
 import mil.army.usace.hec.cwms.data.api.client.model.RatingMetadata;
@@ -31,6 +32,7 @@ import mil.army.usace.hec.cwms.data.api.client.model.RatingMetadataList;
 import mil.army.usace.hec.cwms.data.api.client.model.RatingSpec;
 import mil.army.usace.hec.cwms.data.api.client.model.UsgsStreamRating;
 import mil.army.usace.hec.cwms.http.client.ApiConnectionInfo;
+import mil.army.usace.hec.cwms.http.client.TraceIdMarker;
 import mil.army.usace.hec.cwms.data.api.client.model.*;
 import org.junit.jupiter.api.Test;
 
@@ -41,6 +43,18 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TestRatingController extends TestController {
+
+	@Test
+	void testInvalidEffectiveDatesResponseIncludesServerTraceId() throws Exception {
+		mockHttpServer.enqueue("{\"ratings\":");
+		mockHttpServer.start();
+		IOException exception = assertThrows(IOException.class, () -> new RatingController()
+			.retrieveRatingEffectiveDates(buildConnectionInfo(), RatingEffectiveDatesEndpointInput.getAll()));
+		String traceparent = mockHttpServer.getMockServer().takeRequest().getHeader("traceparent");
+		assertNotNull(traceparent);
+		assertEquals(traceparent.split("-")[1], TraceIdMarker.find(exception).orElseThrow());
+		assertTrue(exception instanceof JsonProcessingException);
+	}
 
 	@Test
 	void testRetrieveRatingSet() throws IOException {

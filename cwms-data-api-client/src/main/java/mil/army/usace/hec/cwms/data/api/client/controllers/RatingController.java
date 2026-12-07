@@ -65,7 +65,7 @@ public final class RatingController {
             .get();
         try (HttpRequestResponse response = executor.execute()) {
             String body = response.getBody();
-            return RadarObjectMapper.mapJsonToObject(body, RatingEffectiveDatesMap.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(body, RatingEffectiveDatesMap.class));
         }
     }
 
@@ -104,7 +104,7 @@ public final class RatingController {
             .get();
         try (HttpRequestResponse response = executor.execute()) {
             String body = response.getBody();
-            return RadarObjectMapper.mapJsonToObject(body, RatingMetadataList.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(body, RatingMetadataList.class));
         }
     }
 }

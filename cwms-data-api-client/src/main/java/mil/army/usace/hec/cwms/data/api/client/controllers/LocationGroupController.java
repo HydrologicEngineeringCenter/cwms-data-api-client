@@ -53,7 +53,7 @@ public final class LocationGroupController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToObject(response.getBody(), LocationGroup.class);
+            retVal = TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), LocationGroup.class));
         }
         return retVal;
     }
@@ -71,7 +71,7 @@ public final class LocationGroupController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), LocationGroup.class);
+            retVal = TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), LocationGroup.class));
         }
         return retVal;
     }

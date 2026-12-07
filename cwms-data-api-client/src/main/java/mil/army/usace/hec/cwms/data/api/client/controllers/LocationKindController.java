@@ -48,7 +48,7 @@ public final class LocationKindController {
             .addEndpointInput(input)
             .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), CwmsIdLocationKind.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), CwmsIdLocationKind.class));
         }
     }
 

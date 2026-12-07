@@ -52,7 +52,7 @@ public final class LevelController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToSetOfObjects(response.getBody(), SpecifiedLevel.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToSetOfObjects(response.getBody(), SpecifiedLevel.class));
         }
     }
 
@@ -95,7 +95,7 @@ public final class LevelController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), LocationLevel.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), LocationLevel.class));
         }
     }
 
@@ -105,7 +105,7 @@ public final class LevelController {
             .addEndpointInput(input)
             .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), LocationLevels.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), LocationLevels.class));
         }
     }
 
@@ -115,7 +115,7 @@ public final class LevelController {
             .addEndpointInput(input)
             .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), LocationLevelRefs.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), LocationLevelRefs.class));
         }
     }
 
@@ -146,7 +146,7 @@ public final class LevelController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), TimeSeries.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), TimeSeries.class));
         }
     }
 

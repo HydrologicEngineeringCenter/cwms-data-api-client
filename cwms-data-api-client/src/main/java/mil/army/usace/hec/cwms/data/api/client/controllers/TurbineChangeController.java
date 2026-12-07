@@ -50,7 +50,7 @@ public final class TurbineChangeController {
             .addEndpointInput(input)
             .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), TurbineChange.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), TurbineChange.class));
         }
     }
 

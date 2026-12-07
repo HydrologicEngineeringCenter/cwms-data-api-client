@@ -45,7 +45,7 @@ public final class ForecastSpecController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), ForecastSpec.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), ForecastSpec.class));
         }
     }
 
@@ -56,7 +56,7 @@ public final class ForecastSpecController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToSetOfObjects(response.getBody(), ForecastSpec.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToSetOfObjects(response.getBody(), ForecastSpec.class));
         }
     }
 

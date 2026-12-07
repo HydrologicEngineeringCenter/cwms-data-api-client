@@ -51,7 +51,11 @@ final class DataDownloadUtil {
 
         try (HttpRequestResponse response = executor.execute();
              InputStream inputStream = response.getStream()) {
-            return readFully(inputStream);
+            try {
+                return readFully(inputStream);
+            } catch (IOException exception) {
+                throw response.withTraceId(exception);
+            }
         }
     }
 

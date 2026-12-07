@@ -47,7 +47,7 @@ public final class TimeSeriesGroupControllerV2 {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), TimeSeriesGroup.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), TimeSeriesGroup.class));
         }
     }
 
@@ -58,7 +58,7 @@ public final class TimeSeriesGroupControllerV2 {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), TimeSeriesGroup.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), TimeSeriesGroup.class));
         }
     }
 

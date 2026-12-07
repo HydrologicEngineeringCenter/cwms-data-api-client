@@ -55,7 +55,7 @@ public final class LocationCategoryController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToObject(response.getBody(), LocationCategory.class);
+            retVal = TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), LocationCategory.class));
         }
         return retVal;
     }
@@ -76,7 +76,7 @@ public final class LocationCategoryController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), LocationCategory.class);
+            retVal = TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), LocationCategory.class));
         }
         return retVal;
     }

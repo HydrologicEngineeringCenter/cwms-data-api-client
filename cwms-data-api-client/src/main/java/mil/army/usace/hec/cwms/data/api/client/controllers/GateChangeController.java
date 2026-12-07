@@ -49,7 +49,7 @@ public class GateChangeController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToSetOfObjects(response.getBody(), GateChange.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToSetOfObjects(response.getBody(), GateChange.class));
         }
     }
 

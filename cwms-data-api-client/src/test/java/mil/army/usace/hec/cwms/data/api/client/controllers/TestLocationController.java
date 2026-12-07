@@ -26,21 +26,40 @@ package mil.army.usace.hec.cwms.data.api.client.controllers;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import mil.army.usace.hec.cwms.http.client.ApiConnectionInfo;
+import mil.army.usace.hec.cwms.http.client.TraceIdMarker;
 import mil.army.usace.hec.cwms.data.api.client.model.Location;
 import mil.army.usace.hec.cwms.data.api.client.model.RadarObjectMapper;
 import org.junit.jupiter.api.Test;
 
 
 class TestLocationController extends TestController {
+
+    @Test
+    void testInvalidLocationResponseIncludesServerTraceId() throws Exception {
+        mockHttpServer.enqueue("{\"name\":");
+        mockHttpServer.start();
+        LocationEndPointInput.GetOne input = LocationEndPointInput.getOne("AARK").officeId("SWT");
+
+        IOException exception = assertThrows(IOException.class,
+            () -> new LocationController().retrieveLocation(buildConnectionInfo(), input));
+        String traceparent = mockHttpServer.getMockServer().takeRequest().getHeader("traceparent");
+        assertNotNull(traceparent);
+        String traceId = traceparent.split("-")[1];
+        assertEquals(traceId, TraceIdMarker.find(exception).orElseThrow());
+        assertTrue(exception instanceof JsonProcessingException);
+    }
 
     @Test
     void testRetrieveLocation() throws IOException {

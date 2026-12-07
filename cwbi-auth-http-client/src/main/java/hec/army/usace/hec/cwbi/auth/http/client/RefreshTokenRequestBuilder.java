@@ -38,9 +38,13 @@ public final class RefreshTokenRequestBuilder implements RefreshTokenRequestFlue
                         .buildEncodedString())
                     .withMediaType(MEDIA_TYPE);
             try (HttpRequestResponse response = executor.execute()) {
-                String body = response.getBody();
-                if (body != null) {
-                    retVal = OAuth2ObjectMapper.mapJsonToObject(body, OAuth2Token.class);
+                try {
+                    String body = response.getBody();
+                    if (body != null) {
+                        retVal = OAuth2ObjectMapper.mapJsonToObject(body, OAuth2Token.class);
+                    }
+                } catch (IOException exception) {
+                    throw response.withTraceId(exception);
                 }
             }
             return retVal;

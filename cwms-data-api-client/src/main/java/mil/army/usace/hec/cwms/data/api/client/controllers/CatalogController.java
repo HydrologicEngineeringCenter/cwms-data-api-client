@@ -56,7 +56,7 @@ public final class CatalogController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToObject(response.getBody(), TimeSeriesCatalog.class);
+            retVal = TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), TimeSeriesCatalog.class));
         }
         return retVal;
     }
@@ -67,7 +67,7 @@ public final class CatalogController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToObject(response.getBody(), LocationCatalog.class);
+            retVal = TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), LocationCatalog.class));
         }
         return retVal;
     }
@@ -77,7 +77,7 @@ public final class CatalogController {
                 .addEndpointInput(new ParameterCatalogEndpointInput())
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), Parameter.class, "parameters", "parameters");
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), Parameter.class, "parameters", "parameters"));
         }
     }
 
@@ -86,7 +86,7 @@ public final class CatalogController {
                 .addEndpointInput(new UnitCatalogEndpointInput())
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), Unit.class, "units", "units");
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), Unit.class, "units", "units"));
         }
     }
 
@@ -95,7 +95,7 @@ public final class CatalogController {
                 .addEndpointInput(new TimeZoneCatalogEndpointInput())
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), DbTimeZone.class, "time-zones");
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), DbTimeZone.class, "time-zones"));
         }
     }
 
@@ -104,7 +104,7 @@ public final class CatalogController {
                 .addEndpointInput(new CountyCatalogEndpointInput())
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), County.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), County.class));
         }
     }
 
@@ -113,7 +113,7 @@ public final class CatalogController {
                 .addEndpointInput(new StateCatalogEndpointInput())
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), State.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToListOfObjects(response.getBody(), State.class));
         }
     }
 }

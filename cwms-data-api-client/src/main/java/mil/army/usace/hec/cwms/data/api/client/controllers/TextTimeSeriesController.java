@@ -53,7 +53,11 @@ public final class TextTimeSeriesController {
                 .addEndpointInput(timeSeriesEndpointInput)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToObject(response.getBody(), TextTimeSeries.class);
+            try {
+                retVal = RadarObjectMapper.mapJsonToObject(response.getBody(), TextTimeSeries.class);
+            } catch (IOException exception) {
+                throw response.withTraceId(exception);
+            }
         }
         return retVal;
     }
@@ -94,7 +98,11 @@ public final class TextTimeSeriesController {
 
         try (HttpRequestResponse response = executor.execute();
              InputStream inputStream = response.getStream()) {
-            return readFully(inputStream);
+            try {
+                return readFully(inputStream);
+            } catch (IOException exception) {
+                throw response.withTraceId(exception);
+            }
         }
     }
 

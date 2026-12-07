@@ -33,9 +33,13 @@ import javax.net.ssl.SSLSocketFactory;
 import mil.army.usace.hec.cwms.http.client.ApiConnectionInfo;
 import mil.army.usace.hec.cwms.http.client.ApiConnectionInfoBuilder;
 import mil.army.usace.hec.cwms.http.client.SslSocketData;
+import mil.army.usace.hec.cwms.http.client.TraceIdMarker;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -52,6 +56,20 @@ final class TestOpenIdTokenController {
             mockWebServer.enqueue(new MockResponse().setBody(readResourceAsString("openIdConfig.json")).setResponseCode(200));
             ApiConnectionInfo tokenUrl = new StaticOidcTokenController(wellKnownEndpoint).retrieveTokenUrl(new ApiConnectionInfoBuilder(baseUrl).build());
             assertEquals("https://api.example.com/auth/realms/cwbi/protocol/openid-connect/token", tokenUrl.getApiRoot());
+        }
+    }
+
+    @Test
+    void testInvalidConfigurationIncludesRequestTrace() throws Exception {
+        try (MockWebServer server = new MockWebServer()) {
+            server.enqueue(new MockResponse().setBody("{}"));
+            ApiConnectionInfo url = new ApiConnectionInfoBuilder(server.url("/.well-known").toString()).build();
+            IOException exception = assertThrows(IOException.class,
+                    () -> new StaticOidcTokenController(url).retrieveTokenUrl(url));
+            String traceparent = server.takeRequest().getHeader("traceparent");
+            assertNotNull(traceparent);
+            assertEquals(traceparent.split("-")[1], TraceIdMarker.find(exception).orElseThrow());
+            assertTrue(exception.getMessage().contains("Key not found"));
         }
     }
 

@@ -24,14 +24,6 @@
 
 package mil.army.usace.hec.cwms.data.api.client.controllers;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
@@ -43,6 +35,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
 import mil.army.usace.hec.cwms.http.client.ApiConnectionInfo;
 import mil.army.usace.hec.cwms.http.client.ApiConnectionInfoBuilder;
 import mil.army.usace.hec.cwms.http.client.MockHttpServer;
@@ -54,7 +48,10 @@ import mil.army.usace.hec.cwms.data.api.client.model.TimeSeries;
 import mil.army.usace.hec.cwms.data.api.client.model.TimeSeriesValues;
 import mil.army.usace.hec.cwms.data.api.client.model.VerticalDatumInfo;
 import mil.army.usace.hec.cwms.data.api.client.model.VersionType;
+import mil.army.usace.hec.cwms.http.client.TraceIdMarker;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class TestTimeSeriesController extends TestController {
 
@@ -247,6 +244,20 @@ class TestTimeSeriesController extends TestController {
         TimeSeriesController timeSeriesController = new TimeSeriesController();
         TimeSeriesEndpointInput.GetOne input = TimeSeriesEndpointInput.getOne("arbu.Elev.Inst.1Hour.0.bogus");
         assertThrows(NoDataFoundException.class, () -> timeSeriesController.retrieveTimeSeries(buildConnectionInfo(), input));
+    }
+
+    @Test
+    void testMalformedResponseIncludesTraceId() throws Exception {
+        mockHttpServer.enqueue("{malformed-json");
+        mockHttpServer.start();
+        TimeSeriesEndpointInput.GetOne input = TimeSeriesEndpointInput.getOne("arbu.Elev.Inst.1Hour.0.Ccp-Rev");
+
+        IOException exception = assertThrows(IOException.class,
+                () -> new TimeSeriesController().retrieveTimeSeries(buildConnectionInfo(), input));
+        String traceId = mockHttpServer.getMockServer().takeRequest().getHeader("traceparent").split("-")[1];
+
+        assertEquals(traceId, TraceIdMarker.find(exception).orElseThrow());
+        assertInstanceOf(JsonProcessingException.class, exception);
     }
 
     @Test

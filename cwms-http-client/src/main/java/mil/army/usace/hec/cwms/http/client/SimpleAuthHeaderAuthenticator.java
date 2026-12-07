@@ -58,7 +58,7 @@ final class SimpleAuthHeaderAuthenticator implements Authenticator {
         if (authorizationKey.equals(response.request().header(AUTHORIZATION_HEADER))) {
             LOGGER.log(Level.FINE, () -> "Re-authentication attempt failed. Provider returned the same key as the original request. \n"
                     + "Requsted URL:" + response.request().url() + "\n"
-                    + "Error Code: " + response.code());
+                    + "Error Code: " + response.code() + HttpTraceContext.traceSuffix(response.request()));
             return null;
         }
         LOGGER.log(Level.FINE, () -> "Authentication required for: " + response.request().url() + " acquired authorization key and creating a new request");

@@ -45,7 +45,7 @@ public final class UserProfileController {
                 .addQueryHeader(ACCEPT_QUERY_HEADER, ACCEPT_HEADER_JSON)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), User.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), User.class));
         }
     }
 }

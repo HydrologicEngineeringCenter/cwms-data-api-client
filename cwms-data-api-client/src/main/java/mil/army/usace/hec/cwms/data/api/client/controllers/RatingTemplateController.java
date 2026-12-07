@@ -55,7 +55,7 @@ public final class RatingTemplateController {
                 .addEndpointInput(ratingTemplateEndpointInput)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToObject(response.getBody(), RatingTemplate.class);
+            retVal = TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), RatingTemplate.class));
         }
         return retVal;
     }
@@ -75,7 +75,7 @@ public final class RatingTemplateController {
                 .addEndpointInput(input)
                 .get();
         try (HttpRequestResponse response = executor.execute()) {
-            retVal = RadarObjectMapper.mapJsonToObject(response.getBody(), RatingTemplates.class);
+            retVal = TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), RatingTemplates.class));
         }
         return retVal;
     }

@@ -46,7 +46,7 @@ public final class PublishedController {
             .addEndpointInput(input)
             .get();
         try (HttpRequestResponse response = executor.execute()) {
-            return RadarObjectMapper.mapJsonToObject(response.getBody(), LocationToPublishedDataList.class);
+            return TraceResponseParser.parseWithTrace(response, () -> RadarObjectMapper.mapJsonToObject(response.getBody(), LocationToPublishedDataList.class));
         }
     }
 }
