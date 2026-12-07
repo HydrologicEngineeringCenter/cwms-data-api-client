@@ -102,8 +102,8 @@ class TestHttpRequestFollowUps {
     void testFailureStatusAndHeadersSurviveBodyReadFailure() throws Exception {
         try (MockWebServer server = new MockWebServer()) {
             server.enqueue(new MockResponse().setResponseCode(502).setStatus("HTTP/1.1 502 Bad Gateway")
-                .addHeader("Retry-After", "3").setBody("0123456789")
-                .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
+                    .addHeader("Retry-After", "3").setBody("0123456789")
+                    .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
             server.enqueue(new MockResponse().setBody("after"));
             server.start();
 
@@ -113,6 +113,11 @@ class TestHttpRequestFollowUps {
             assertEquals(List.of("3"), ex.getHeaderValues("Retry-After"));
             assertTrue(ex.getResponseBody().isEmpty());
             assertInstanceOf(IOException.class, ex.getCause());
+            String traceparent = server.takeRequest().getHeader("traceparent");
+            assertTrue(traceparent != null);
+            String traceId = traceparent.split("-")[1];
+            assertEquals(traceId, TraceIdMarker.find(ex).orElseThrow());
+            assertFalse(ex.getMessage().contains(traceId));
 
             // the connection was cleaned up and the shared client is still usable
             try (HttpRequestResponse response = requestTo(server).get().execute()) {
@@ -143,8 +148,8 @@ class TestHttpRequestFollowUps {
             server.enqueue(new MockResponse().setBody("after"));
             server.start();
             CancellableHttpRequest request = requestTo(server)
-                .withOptions(HttpRequestOptions.builder().timeout(Duration.ofSeconds(30)).build())
-                .get().cancellable();
+                    .withOptions(HttpRequestOptions.builder().timeout(Duration.ofSeconds(30)).build())
+                    .get().cancellable();
             ExecutorService executor = Executors.newSingleThreadExecutor();
             try {
                 CountDownLatch started = new CountDownLatch(1);

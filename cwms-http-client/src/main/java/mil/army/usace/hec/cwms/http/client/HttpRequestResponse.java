@@ -49,17 +49,24 @@ public final class HttpRequestResponse implements AutoCloseable {
     private final boolean usedCache;
     private final Headers headers;
     private final int statusCode;
+    private final String traceId;
 
     HttpRequestResponse(ResponseBody body, Set<HttpCookie> cookies, Headers headers, boolean usedCache) {
-        this(body, cookies, headers, usedCache, 200);
+        this(body, cookies, headers, usedCache, 200, null);
     }
 
     HttpRequestResponse(ResponseBody body, Set<HttpCookie> cookies, Headers headers, boolean usedCache, int statusCode) {
+        this(body, cookies, headers, usedCache, statusCode, null);
+    }
+
+    HttpRequestResponse(ResponseBody body, Set<HttpCookie> cookies, Headers headers, boolean usedCache, int statusCode,
+                        String traceId) {
         this.statusCode = statusCode;
         this.body = body;
         this.cookies = cookies;
         this.usedCache = usedCache;
         this.headers = headers;
+        this.traceId = traceId;
     }
 
     /**
@@ -69,8 +76,16 @@ public final class HttpRequestResponse implements AutoCloseable {
         return statusCode;
     }
 
+    public String getTraceId() {
+        return traceId;
+    }
+
     public String getBody() throws IOException {
-        return body.string();
+        try {
+            return body.string();
+        } catch (IOException exception) {
+            throw traceFailure(exception);
+        }
     }
 
     public boolean usedCache() {
@@ -79,6 +94,10 @@ public final class HttpRequestResponse implements AutoCloseable {
 
     public InputStream getStream() {
         return body.byteStream();
+    }
+
+    public IOException withTraceId(IOException exception) {
+        return traceFailure(exception);
     }
 
     public Set<HttpCookie> getCookies() {
@@ -92,5 +111,9 @@ public final class HttpRequestResponse implements AutoCloseable {
     @Override
     public void close() {
         body.close();
+    }
+
+    private IOException traceFailure(IOException exception) {
+        return TraceIdMarker.attach(exception, traceId);
     }
 }

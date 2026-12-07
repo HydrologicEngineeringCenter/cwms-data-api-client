@@ -116,6 +116,10 @@ public class HttpRequestBuilderImpl implements HttpRequestBuilder {
         return this;
     }
 
+    private static <T extends IOException> T traceFailure(T exception, String traceId) {
+        return TraceIdMarker.attach(exception, traceId);
+    }
+
     @Override
     public final HttpPostRequest post() {
         this.method = HttpRequestMethod.POST;
@@ -248,7 +252,8 @@ public class HttpRequestBuilderImpl implements HttpRequestBuilder {
 
         private HttpRequestResponse execute(CancellableCall cancellableCall) throws IOException {
             HttpRequestResponse retVal = null;
-            Request request = createRequest();
+            HttpTraceContext traceContext = HttpTraceContext.create(createRequest());
+            Request request = traceContext.request();
             CwmsHttpLoggingInterceptor.getInstance().logStackTraceForRequest(request);
             ResponseBody responseBody;
             try (Timer.Context timer = createTimer().start()) {
@@ -269,40 +274,45 @@ public class HttpRequestBuilderImpl implements HttpRequestBuilder {
                             .collect(toSet());
                     boolean usedCache = execute.cacheResponse() != null;
 	                Headers headers = execute.headers();
-                    retVal = new HttpRequestResponse(responseBody, cookies, headers, usedCache, execute.code());
+                    retVal = new HttpRequestResponse(responseBody, cookies, headers, usedCache, execute.code(), traceContext.traceId());
                 } else {
-                    handleExecutionError(execute, request);
+                    handleExecutionError(execute, request, traceContext.traceId());
                 }
+            } catch (CwmsHttpResponseException exception) {
+                throw exception;
             } catch (ConnectException | UnknownHostException | SocketTimeoutException connectException) {
-                throw new ServerNotFoundException(connectException, request.url().toString());
+                throw TraceIdMarker.attach(new ServerNotFoundException(connectException, request.url().toString()), traceContext.traceId());
             } catch (SSLHandshakeException ex) {
                 Throwable cause = ex.getCause();
                 if (cause instanceof SignatureException && cause.getMessage().contains("The action was cancelled by the user.")) {
-                    throw new SslCanceledException(ex, request.url().toString());
+                    throw TraceIdMarker.attach(new SslCanceledException(ex, request.url().toString()), traceContext.traceId());
                 } else {
-                    throw ex;
+                    throw traceFailure(ex, traceContext.traceId());
                 }
+            } catch (IOException exception) {
+                throw traceFailure(exception, traceContext.traceId());
             }
             return retVal;
         }
 
-        private void handleExecutionError(Response execute, Request request) throws IOException {
+        private void handleExecutionError(Response execute, Request request, String traceId) throws IOException {
             try (ResponseBody responseBody = execute.body()) {
-                checkError(execute, request, responseBody);
+                checkError(execute, request, responseBody, traceId);
             }
         }
 
-        private void checkError(Response execute, Request request, ResponseBody responseBody) throws IOException {
+        private void checkError(Response execute, Request request, ResponseBody responseBody, String traceId)
+                throws IOException {
             int code = execute.code();
             switch (code) {
                 case HttpURLConnection.HTTP_NOT_FOUND:
-                    throw new NoDataFoundException(execute, request, responseBody);
+                    throw TraceIdMarker.attach(new NoDataFoundException(execute, request, responseBody), traceId);
                 case HttpURLConnection.HTTP_UNAUTHORIZED:
-                    throw new UnauthorizedException(execute, request, responseBody);
+                    throw TraceIdMarker.attach(new UnauthorizedException(execute, request, responseBody), traceId);
                 case HttpURLConnection.HTTP_CONFLICT:
-                    throw new DataAlreadyExistsException(execute, request, responseBody);
+                    throw TraceIdMarker.attach(new DataAlreadyExistsException(execute, request, responseBody), traceId);
                 default:
-                    throw new CwmsHttpResponseException(execute, request, responseBody);
+                    throw TraceIdMarker.attach(new CwmsHttpResponseException(execute, request, responseBody), traceId);
             }
         }
 
@@ -362,5 +372,4 @@ public class HttpRequestBuilderImpl implements HttpRequestBuilder {
     }
 
 }
-
 
